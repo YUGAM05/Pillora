@@ -13,10 +13,7 @@ Disallow: /order-success/
 Disallow: /auth/
 Disallow: /api/
 
-# Host
-Host: https://www.pillora.in
-
 # Sitemaps
 Sitemap: https://www.pillora.in/sitemap.xml
 Sitemap: https://www.pillora.in/blog-sitemap.xml
-Sitemap: https://www.pillora.in/health-hub-sitemap.xml
+Sitemap: https://www.pillora.in/server-sitemap.xml

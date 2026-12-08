@@ -1,6 +1,16 @@
+import { BLOOD_DONATION_DRAFTS } from '@/content/bloodDonationArticles';
+import { HEALTH_HUB_BYLINE } from '@/content/healthHubByline';
+
+/**
+ * Article author. Health Hub articles use HEALTH_HUB_BYLINE (src/content/healthHubByline.ts)
+ * until a genuine author is confirmed. TODO(real-authors): fill these for real authors only.
+ */
 export interface AuthorInfo {
     name: string;
     role: string;
+    /** Professional credentials, e.g. "MBBS, MD". Only for a confirmed, real author. */
+    credentials?: string;
+    /** Real photo of the author, used with written consent. Never a stock photo. */
     avatar?: string;
 }
 
@@ -35,6 +45,17 @@ export interface HealthArticle {
     sections: ArticleSection[];
     faqs?: FAQItem[];
     aliases?: string[];
+    /** Draft articles are hidden everywhere unless NEXT_PUBLIC_SHOW_DRAFTS=true. */
+    draft?: boolean;
+    /** true until a named doctor has reviewed it: the page never claims a review. */
+    reviewPending?: boolean;
+    /**
+     * Recorded medical review. The article shows "Medically reviewed" ONLY when
+     * this is set. TODO(reviewer): fill in for each article once a doctor reviews it.
+     */
+    reviewedBy?: { name: string; credentials?: string; date?: string };
+    /** Official sources shown at the end of the article. */
+    sources?: { title: string; url?: string }[];
 }
 
 export const HEALTH_CATEGORIES = [
@@ -46,10 +67,15 @@ export const HEALTH_CATEGORIES = [
     'Diabetes & Chronic',
     'Preventive Wellness',
     'Emergency & First Aid',
-    'Sleep & Recovery'
+    'Sleep & Recovery',
+    'Blood Donation'
 ] as const;
 
-export const HEALTH_HUB_ARTICLES: HealthArticle[] = [
+/** Drafts are visible only in local review builds (NEXT_PUBLIC_SHOW_DRAFTS=true). */
+export const SHOW_DRAFTS = process.env.NEXT_PUBLIC_SHOW_DRAFTS === 'true';
+
+/** Every article, including drafts. Use HEALTH_HUB_ARTICLES for anything public. */
+export const ALL_HEALTH_HUB_ARTICLES: HealthArticle[] = [
     {
         _id: 'hydration-science-metabolism',
         slug: 'hydration-science-metabolism',
@@ -58,13 +84,9 @@ export const HEALTH_HUB_ARTICLES: HealthArticle[] = [
         category: 'Preventive Wellness',
         readTime: '4 min read',
         date: '2026-03-24',
-        author: {
-            name: 'Dr. Ananya Sharma',
-            role: 'Preventive Medicine Specialist',
-            avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=150&auto=format&fit=crop&q=80'
-        },
+        author: HEALTH_HUB_BYLINE,
         mediaType: 'image',
-        imageUrl: '/tip1.png',
+        imageUrl: '/tip1.jpg',
         tags: ['Hydration', 'Metabolism', 'Detox', 'Wellness', 'Daily Habits'],
         featured: true,
         description: 'Starting your day with clean warm water activates your internal organs, kickstarts cellular metabolism, and aids kidney filtration after hours of sleep.',
@@ -122,13 +144,9 @@ export const HEALTH_HUB_ARTICLES: HealthArticle[] = [
         category: 'Nutrition & Diet',
         readTime: '5 min read',
         date: '2026-03-23',
-        author: {
-            name: 'Rhea Sen, RD',
-            role: 'Clinical Nutritionist & Dietitian',
-            avatar: 'https://images.unsplash.com/photo-1594824813583-0504d60920a0?w=150&auto=format&fit=crop&q=80'
-        },
+        author: HEALTH_HUB_BYLINE,
         mediaType: 'image',
-        imageUrl: '/tip2.png',
+        imageUrl: '/tip2.jpg',
         tags: ['Nutrition', 'Antioxidants', 'Diet', 'Vitamins', 'Longevity'],
         featured: false,
         description: 'Incorporate deeply pigmented fruits and vegetables into your meals to shield cells against oxidative stress, chronic inflammation, and premature aging.',
@@ -176,11 +194,7 @@ export const HEALTH_HUB_ARTICLES: HealthArticle[] = [
         category: 'Heart Health',
         readTime: '6 min read',
         date: '2026-03-22',
-        author: {
-            name: 'Dr. Arvind Mehta',
-            role: 'Senior Consultant Cardiologist',
-            avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=150&auto=format&fit=crop&q=80'
-        },
+        author: HEALTH_HUB_BYLINE,
         mediaType: 'image',
         imageUrl: 'https://images.unsplash.com/photo-1505576399279-565b52d4ac71?w=1200&auto=format&fit=crop&q=80',
         tags: ['Heart', 'Cardio', 'Blood Pressure', 'Cholesterol', 'Longevity'],
@@ -235,11 +249,7 @@ export const HEALTH_HUB_ARTICLES: HealthArticle[] = [
         category: 'Diagnostics & Labs',
         readTime: '7 min read',
         date: '2026-03-20',
-        author: {
-            name: 'Dr. Priya Nair, MD',
-            role: 'Pathologist & Diagnostic Consultant',
-            avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=150&auto=format&fit=crop&q=80'
-        },
+        author: HEALTH_HUB_BYLINE,
         mediaType: 'image',
         imageUrl: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=1200&auto=format&fit=crop&q=80',
         tags: ['Blood Test', 'CBC', 'Cholesterol', 'HbA1c', 'Diagnostics'],
@@ -291,11 +301,7 @@ export const HEALTH_HUB_ARTICLES: HealthArticle[] = [
         category: 'Mental Health',
         readTime: '5 min read',
         date: '2026-03-18',
-        author: {
-            name: 'Dr. K. S. Ramanujam',
-            role: 'Neuropsychiatrist & Behavioral Specialist',
-            avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=150&auto=format&fit=crop&q=80'
-        },
+        author: HEALTH_HUB_BYLINE,
         mediaType: 'image',
         imageUrl: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1200&auto=format&fit=crop&q=80',
         tags: ['Mental Health', 'Anxiety', 'Stress', 'Mindfulness', 'Neuroscience'],
@@ -342,11 +348,7 @@ export const HEALTH_HUB_ARTICLES: HealthArticle[] = [
         category: 'Diabetes & Chronic',
         readTime: '6 min read',
         date: '2026-03-15',
-        author: {
-            name: 'Dr. Vikram Sethi',
-            role: 'Endocrinologist & Diabetologist',
-            avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=150&auto=format&fit=crop&q=80'
-        },
+        author: HEALTH_HUB_BYLINE,
         mediaType: 'image',
         imageUrl: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1200&auto=format&fit=crop&q=80',
         tags: ['Diabetes', 'Blood Sugar', 'Insulin', 'Diet', 'Endocrinology'],
@@ -392,11 +394,7 @@ export const HEALTH_HUB_ARTICLES: HealthArticle[] = [
         category: 'Preventive Wellness',
         readTime: '5 min read',
         date: '2026-03-12',
-        author: {
-            name: 'Dr. Sneha Roy',
-            role: 'Immunologist & Public Health Researcher',
-            avatar: 'https://images.unsplash.com/photo-1594824813583-0504d60920a0?w=150&auto=format&fit=crop&q=80'
-        },
+        author: HEALTH_HUB_BYLINE,
         mediaType: 'image',
         imageUrl: 'https://images.unsplash.com/photo-1584362917165-526a968579e8?w=1200&auto=format&fit=crop&q=80',
         tags: ['Immunity', 'Vitamins', 'Gut Health', 'Vaccines', 'Wellness'],
@@ -443,11 +441,7 @@ export const HEALTH_HUB_ARTICLES: HealthArticle[] = [
         category: 'Emergency & First Aid',
         readTime: '6 min read',
         date: '2026-03-10',
-        author: {
-            name: 'Dr. Rajesh K. Varma',
-            role: 'Chief of Emergency Medicine',
-            avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=150&auto=format&fit=crop&q=80'
-        },
+        author: HEALTH_HUB_BYLINE,
         mediaType: 'image',
         imageUrl: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=1200&auto=format&fit=crop&q=80',
         tags: ['First Aid', 'Emergency', 'Stroke', 'CPR', 'Choking'],
@@ -482,7 +476,7 @@ export const HEALTH_HUB_ARTICLES: HealthArticle[] = [
                     'Heat Exhaustion: Move to shade or AC, loosen tight clothing, sip cool salted water, and apply damp cloths to neck and underarms.',
                     'Nosebleeds: Lean forward slightly (never tilt head backward), pinch soft part of nose firmly for 10 full minutes without releasing.'
                 ],
-                callout: 'Pillora Emergency Network: You can quickly find nearby verified emergency blood donors, verified blood banks, and hospital facilities across the Pillora platform 24/7.'
+                callout: 'On Pillora you can find registered blood donors and hospital information. In an emergency, also contact the nearest hospital or licensed blood bank, or call 108.'
             }
         ],
         faqs: [
@@ -499,11 +493,7 @@ export const HEALTH_HUB_ARTICLES: HealthArticle[] = [
         category: 'Sleep & Recovery',
         readTime: '5 min read',
         date: '2026-03-08',
-        author: {
-            name: 'Dr. K. S. Ramanujam',
-            role: 'Neuropsychiatrist & Sleep Medicine Consultant',
-            avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=150&auto=format&fit=crop&q=80'
-        },
+        author: HEALTH_HUB_BYLINE,
         mediaType: 'image',
         imageUrl: 'https://images.unsplash.com/photo-1511295742362-92c96b124e52?w=1200&auto=format&fit=crop&q=80',
         tags: ['Sleep', 'Circadian', 'Brain Health', 'Melatonin', 'Recovery'],
@@ -543,8 +533,12 @@ export const HEALTH_HUB_ARTICLES: HealthArticle[] = [
                 answer: 'While weekend catch-up sleep provides temporary relief, it does not fully reverse metabolic dysregulation and often induces "social jetlag," disrupting Sunday night sleep quality.'
             }
         ]
-    }
+    },
+    ...BLOOD_DONATION_DRAFTS
 ];
+
+/** Public articles: drafts are excluded unless NEXT_PUBLIC_SHOW_DRAFTS=true. */
+export const HEALTH_HUB_ARTICLES: HealthArticle[] = ALL_HEALTH_HUB_ARTICLES.filter((a) => SHOW_DRAFTS || !a.draft);
 
 export function getAllHealthArticles(): HealthArticle[] {
     return HEALTH_HUB_ARTICLES;
@@ -564,4 +558,35 @@ export function getRelatedHealthArticles(currentId: string, category: string, li
     return HEALTH_HUB_ARTICLES
         .filter((a) => a._id !== currentId && (category === 'All' || a.category === category))
         .slice(0, limit);
+}
+
+/**
+ * Maps a Health Hub tip from the backend (/api/health-hub/:id) to the
+ * HealthArticle shape. Shared by the server wrapper and the client page.
+ */
+export function mapApiHealthTip(d: any): HealthArticle {
+    return {
+        _id: d._id,
+        slug: d._id,
+        title: d.title,
+        description: d.description,
+        category: d.category || 'Clinical Guidance',
+        readTime: d.readTime || '4 min read',
+        date: d.date || new Date().toISOString(),
+        author: d.author || HEALTH_HUB_BYLINE,
+        mediaType: d.mediaType || 'image',
+        imageUrl: d.imageUrl,
+        videoUrl: d.videoUrl,
+        linkUrl: d.linkUrl,
+        tags: d.tags || ['Healthcare', 'Wellness'],
+        keyTakeaways: [
+            'Health tip from the Pillora Health Hub.'
+        ],
+        sections: [
+            {
+                heading: 'Article Content',
+                paragraphs: d.description ? d.description.split('\n').filter(Boolean) : []
+            }
+        ]
+    };
 }

@@ -3,8 +3,10 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import Link from 'next/link';
 import { Calendar, ArrowRight, Activity, Clock, ShieldCheck } from 'lucide-react';
+import { UNVERIFIED_CLAIMS } from "@/content/claims";
 import Image from 'next/image';
 import { HEALTH_HUB_ARTICLES, HealthArticle } from '@/data/healthHubData';
+import { HEALTH_HUB_BYLINE } from '@/content/healthHubByline';
 
 export default function HealthHubSection() {
     const [tips, setTips] = useState<HealthArticle[]>([]);
@@ -26,10 +28,7 @@ export default function HealthHubSection() {
                         category: d.category || 'Clinical Guidance',
                         readTime: d.readTime || '4 min read',
                         date: d.date || new Date().toISOString(),
-                        author: d.author || {
-                            name: 'Pillora Health Team',
-                            role: 'Medical Reviewer'
-                        },
+                        author: d.author || HEALTH_HUB_BYLINE,
                         mediaType: d.mediaType || 'image',
                         imageUrl: d.imageUrl,
                         videoUrl: d.videoUrl,
@@ -62,7 +61,7 @@ export default function HealthHubSection() {
                 <div className="flex items-center justify-between mb-8">
                     <div>
                         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-600 mb-1">
-                            <ShieldCheck className="w-4 h-4" /> Doctor-Verified Insights
+                            <ShieldCheck className="w-4 h-4" /> {UNVERIFIED_CLAIMS.doctorVerifiedBadge}
                         </div>
                         <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Health Hub</h2>
                         <p className="mt-1 text-sm sm:text-base text-gray-600">
@@ -116,7 +115,7 @@ export default function HealthHubSection() {
                                     <div className="flex items-center justify-between text-xs font-semibold text-gray-400 mb-3">
                                         <div className="flex items-center gap-1.5 text-blue-600">
                                             <Calendar className="w-3.5 h-3.5" />
-                                            {new Date(tip.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                                            {new Date(tip.date).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric', year: 'numeric' })}
                                         </div>
                                         <div className="flex items-center gap-1">
                                             <Clock className="w-3.5 h-3.5" />

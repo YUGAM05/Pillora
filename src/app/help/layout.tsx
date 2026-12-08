@@ -1,14 +1,12 @@
-import type { Metadata } from 'next';
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  // Already names Pillora, so skip the root '%s | Pillora' template
-  title: { absolute: 'Help & Support | Pillora Health Platform' },
-  description: 'Need assistance with finding a blood donor or understanding hospital information? Contact Pillora support for help with our health-tech platform.',
-  alternates: {
-    canonical: 'https://www.pillora.in/help',
-  },
-};
+export const metadata: Metadata = pageMetadata({
+    title: "Help Center | Pillora",
+    description: "Get help with finding a blood donor, requesting blood, hospital information and appointment booking on Pillora. Contact our support team.",
+    path: "/help",
+});
 
 export default function HelpLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+    return <>{children}</>;
 }
