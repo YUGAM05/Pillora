@@ -928,6 +928,20 @@ function RequestForm() {
         kycDocumentType: 'Aadhar Card', kycDocumentId: '', kycDocumentImage: '', email: ''
     });
 
+    // Prefill blood group and city from the home page quick search (?bloodGroup=B%2B&city=Ahmedabad).
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const group = params.get('bloodGroup');
+        const city = params.get('city');
+        const groups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+        const cities = ['Ahmedabad', 'Surendranagar'];
+        setFormData(prev => ({
+            ...prev,
+            ...(group && groups.includes(group) ? { bloodGroup: group } : {}),
+            ...(city && cities.includes(city) ? { city, area: city === 'Surendranagar' ? 'Surendranagar' : '' } : {}),
+        }));
+    }, []);
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const name = e.target.name;
         let value = e.target.type === 'checkbox' ? (e.target as HTMLInputElement).checked : e.target.value;

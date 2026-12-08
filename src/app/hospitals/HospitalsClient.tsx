@@ -138,6 +138,16 @@ export default function HospitalsPage({ initialHospitals = null }: { initialHosp
     const [selectedSpecs, setSelectedSpecs] = useState<string[]>([]);
     const [isPmjayAccepted, setIsPmjayAccepted] = useState(false);
     const [selectedGovtSchemes, setSelectedGovtSchemes] = useState<string[]>([]);
+
+    // Apply filters from home page links: ?q=, ?pmjay=1, ?scheme=CGHS
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const q = params.get('q');
+        const scheme = params.get('scheme');
+        if (q) setSearchTerm(q.slice(0, 100));
+        if (params.get('pmjay') === '1') setIsPmjayAccepted(true);
+        if (scheme && ['MA Vatsalya', 'CGHS', 'ESI'].includes(scheme)) setSelectedGovtSchemes([scheme]);
+    }, []);
     const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
     const [selectedBedRanges, setSelectedBedRanges] = useState<string[]>([]);
     const [isEmergency247, setIsEmergency247] = useState(false);

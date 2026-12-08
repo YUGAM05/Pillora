@@ -3,6 +3,10 @@ import Link from "next/link";
 import { ArrowRight, Building2, Droplet, MapPin, BookOpen } from "lucide-react";
 import HomeClient from "./HomeClient";
 import { pageMetadata } from "@/lib/seo";
+import { JsonLd, faqJsonLd } from "@/lib/structuredData";
+import QuickSearch from "@/components/home/QuickSearch";
+import BloodCompatibility from "@/components/home/BloodCompatibility";
+import { HowItWorks, DonorAndSchemes, HomeFaq, HospitalStrip, HOME_FAQS } from "@/components/home/HomeSections";
 
 export const metadata: Metadata = pageMetadata({
     title: "Find Blood Donors Near You in India | Pillora",
@@ -45,7 +49,21 @@ const SECTIONS = [
 
 export default function Home() {
     return (
-        <HomeClient>
+        <HomeClient
+            afterHero={<QuickSearch />}
+            afterHub={
+                <>
+                    <HomeFaq />
+                    <HospitalStrip />
+                </>
+            }
+        >
+            <JsonLd data={faqJsonLd(HOME_FAQS)} />
+            <HowItWorks />
+            <section className="max-w-7xl mx-auto px-6 pb-16" aria-label="Blood group compatibility">
+                <BloodCompatibility />
+            </section>
+            <DonorAndSchemes />
             <section className="max-w-7xl mx-auto px-6 pb-16" aria-labelledby="home-services-heading">
                 <h2 id="home-services-heading" className="text-2xl md:text-3xl font-bold text-gray-900">What you can do on Pillora</h2>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
@@ -62,13 +80,6 @@ export default function Home() {
                         </li>
                     ))}
                 </ul>
-                <p className="text-sm text-gray-500 mt-8">
-                    Run a hospital or clinic?{" "}
-                    <a href="https://www.pillorahospital.in" className="font-semibold text-blue-600 hover:underline">
-                        See Pillora&apos;s appointment and doctor schedule software for hospitals
-                    </a>
-                    .
-                </p>
             </section>
         </HomeClient>
     );

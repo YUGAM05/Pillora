@@ -13,7 +13,7 @@ interface FeatureItemProps {
     desc: string;
 }
 
-export default function Home({ children }: { children?: React.ReactNode }) {
+export default function Home({ children, afterHero, afterHub }: { children?: React.ReactNode; afterHero?: React.ReactNode; afterHub?: React.ReactNode }) {
     const router = useRouter();
 
     // Removed automatic redirect to dashboard for logged-in users
@@ -30,6 +30,9 @@ export default function Home({ children }: { children?: React.ReactNode }) {
                 <RotatingBanner />
             </div>
 
+            {/* Quick search (passed from page.tsx) */}
+            {afterHero && <div className="pt-8">{afterHero}</div>}
+
             {/* 2. Trust Strip */}
             <section className="max-w-7xl mx-auto px-6 py-12 relative z-20">
                 <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-8 grid grid-cols-1 md:grid-cols-4 gap-8 divide-y md:divide-y-0 md:divide-x divide-gray-100">
@@ -45,6 +48,9 @@ export default function Home({ children }: { children?: React.ReactNode }) {
 
             {/* 3. Health Hub (also covers the daily tips, so they are not repeated) */}
             <HealthHubSection />
+
+            {/* FAQ and hospital strip (server-rendered, from page.tsx) */}
+            {afterHub}
         </main>
     );
 }
